@@ -1,0 +1,31 @@
+ocean
+   near: water, sea, blue, wave, marine, deep, vast, salt
+   far:  liquid, beach, drink, clear, sun, profound, sad, music
+
+happy
+   near: smile, joy, content, laughter, pleased, cheerful, cheer, smiling
+   far:  happiness, face, grin, pleasure, satisfied, meaning, item, humor
+
+music
+   near: rhythm, melody, sound, harmony, song, note, concert, tune
+   far:  beat, noise, peace, balance, audio, echo, hearing, performance
+
+winter
+   near: snow, cold, season, ice, dark, darkness, boot, cozy
+   far:  weather, precipitation, summer, spring, fall, temperature, year, time
+
+fire
+   near: burn, heat, flame, emergency, smoke, danger, match, burning
+   far:  temperature, risk, energy, crisis, cigarette, help, sun, sweat
+
+dream
+   near: hope, sleep, desire, vision, fantasy, goal, imagination, wish
+   far:  want, bed, sight, faith, perception, magic, long, creativity
+
+bread
+   near: sandwich, dough, flour, toast, yeast, grain, wheat, baking
+   far:  meat, breakfast, cake, cook, egg, milk, spread, farm
+
+silence
+   near: quiet, peaceful, calm, peace, still, blue, lonely, loneliness
+   far:  silent, harmony, relax, sky, composed, library, isolation, alone

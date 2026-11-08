@@ -1,0 +1,16 @@
+{
+  "vocab": 8000,
+  "cues_with_associations": 6154,
+  "train_cues": 5539,
+  "val_cues": 615,
+  "train_pairs": 716149,
+  "val_pairs": 79346,
+  "direct_links": 196932,
+  "two_hop_links": 3240127,
+  "coverage": {
+    "valence": 0.769625,
+    "arousal": 0.769625,
+    "dominance": 0.769625,
+    "concreteness": 1.0
+  }
+}
