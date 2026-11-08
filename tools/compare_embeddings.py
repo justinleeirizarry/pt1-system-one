@@ -1,8 +1,8 @@
 """Which word embedding gives the app the best next-word candidates?
 
 The app offers the model the last word's k nearest neighbours from the playable pool; the model can only pick
-from those. For each held-out association cue (never trained on), this counts how many words people actually
-associate with it (LWOW) land among its k neighbours, per embedding. Reads the gensim-data downloads directly
+from those. For each held-out association cue (never trained on), this counts how many words the LLM free-association data (LWOW)
+links to it land among its k neighbours, per embedding. Reads the gensim-data downloads directly
 (.gz vector files only).
 
 Usage: python tools/compare_embeddings.py . [--k 29] [--gensim-data ~/gensim-data]

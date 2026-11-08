@@ -1,0 +1,24 @@
+Licences for the published model files
+
+The files are licensed individually:
+
+| file                                       | licence      | notes                                                        |
+|--------------------------------------------|--------------|--------------------------------------------------------------|
+| model.int8.onnx (and model.onnx, if shipped) | CC BY-NC 4.0 | fine-tuned from all-MiniLM-L6-v2 (Apache 2.0); non-commercial because training used the Warriner et al. (2013) norms (CC BY-NC-ND 3.0) |
+| temps.json                                 | CC BY-NC 4.0 |                                                              |
+| word_ratings.json                          | CC BY-NC 4.0 | all values generated with Claude (Anthropic); contains no human rating data |
+| word_vectors.bin, word_vectors.json        | CC BY-SA 4.0 | adapted from ConceptNet Numberbatch 17.06 (Speer, Chin & Havasi), CC BY-SA 4.0: subset to 6,132 words, normalised to unit length, stored as float16 |
+| tokenizer.json, tokenizer_config.json      | Apache 2.0   | from sentence-transformers/all-MiniLM-L6-v2                  |
+
+CC BY-NC 4.0: https://creativecommons.org/licenses/by-nc/4.0/
+CC BY-SA 4.0: https://creativecommons.org/licenses/by-sa/4.0/
+Apache 2.0:   https://www.apache.org/licenses/LICENSE-2.0
+
+Attribution
+- ConceptNet Numberbatch: Robyn Speer, Joshua Chin, Catherine Havasi. "ConceptNet 5.5: An Open Multilingual Graph of
+  General Knowledge." AAAI 2017. https://github.com/commonsense/conceptnet-numberbatch
+- Training data sources, not redistributed here: Warriner, Kuperman & Brysbaert (2013); Brysbaert, Warriner &
+  Kuperman (2014); LWOW (LLM World of Words, CC BY 4.0); GloVe (PDDL); wordfreq.
+
+The source code in this repository (training, evaluation and export scripts) is not covered by the table above;
+its licence is still to be chosen.

@@ -5,7 +5,7 @@ options for 29 keys -- so every option is related and the model must rank, not j
 With --banks, candidates are instead one key's word bank from the first demo (wordBanks.ts).
 
 The chain is (a -> b): b is a held-out association cue (never trained on), a its strongest associate. A pick is
-good if people actually associate it with b (LWOW). Random picking is the baseline.
+good if the LLM free-association data (LWOW) links it to b. Random picking is the baseline.
 
 Usage: python tools/eval_app.py . runs/minilm_v4_s0 [runs/...] [--k 29] [--banks wordBanks.ts]
 """

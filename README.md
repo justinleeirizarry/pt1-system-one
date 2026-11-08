@@ -108,13 +108,15 @@ it costs money and needs `ANTHROPIC_API_KEY`). `train.py` writes `runs/<name>/re
 
 ## Sources and licences
 
-The model is released for **non-commercial** use (Warriner ratings) with attribution (see the
-[model card](model_card.md) for the full list). Never redistribute `data/props.npy` (raw Warriner ratings).
+The published files are licensed per file (see `LICENSE` and the [model card](model_card.md)): the model,
+temperatures and ratings under CC BY-NC 4.0 (training used the non-commercial Warriner norms), the word vectors under
+CC BY-SA 4.0 as ConceptNet Numberbatch requires, the tokenizer under Apache 2.0. Never redistribute `data/props.npy`
+(raw Warriner ratings). The shipped `word_ratings.json` contains only Claude ratings.
 
 | source | used for | licence |
 |---|---|---|
 | Warriner et al. 2013 | valence, arousal, dominance (training) | CC BY-NC-ND 3.0 |
-| Brysbaert et al. 2014 | concreteness, part of speech | research use |
+| Brysbaert et al. 2014 | concreteness, part of speech | released freely for research; no formal licence stated |
 | LWOW (LLM free associations) | associations, chains, next word | CC BY 4.0 |
 | GloVe (gensim-data mirror) | word vectors, candidates in training | PDDL |
 | ConceptNet Numberbatch 17.06 | candidate vectors shipped with the app | CC BY-SA 4.0 |
