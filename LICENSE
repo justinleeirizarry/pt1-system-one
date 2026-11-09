@@ -8,6 +8,7 @@ The files are licensed individually:
 | temps.json                                 | CC BY-NC 4.0 |                                                              |
 | word_ratings.json                          | CC BY-NC 4.0 | all values generated with Claude (Anthropic); contains no human rating data |
 | word_vectors.bin, word_vectors.json        | CC BY-SA 4.0 | adapted from ConceptNet Numberbatch 17.06 (Speer, Chin & Havasi), CC BY-SA 4.0: subset to 6,132 words, normalised to unit length, stored as float16 |
+| word_directions.bin, word_directions.json  | CC BY-SA 4.0 | adapted from the word vectors above (ConceptNet Numberbatch 17.06, CC BY-SA 4.0) and the Claude ratings in word_ratings.json: each word's position along 5 directions fitted by ridge regression |
 | tokenizer.json, tokenizer_config.json      | Apache 2.0   | from sentence-transformers/all-MiniLM-L6-v2                  |
 
 CC BY-NC 4.0: https://creativecommons.org/licenses/by-nc/4.0/

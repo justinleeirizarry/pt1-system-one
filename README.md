@@ -64,6 +64,7 @@ caffeinate -i .venv/bin/python train.py --encoder sentence-transformers/all-Mini
     --epochs 2 --batch 32 --lr 3e-5 --out runs/minilm > runs_minilm.log 2>&1      # ~1 h on an M1
 .venv/bin/python tools/export_onnx.py . runs/minilm                                 # fp32 + per-channel int8 ONNX
 .venv/bin/python tools/export_app_bundle.py . runs/minilm --out export/minilm     # what the app ships
+.venv/bin/python tools/export_directions.py . --bundle export/minilm          # + word positions on 5 named directions
 ```
 
 `make_questions.py` uses the Claude word ratings in `data/llm_labels/` if present (`tools/llm_label.py` makes them;
@@ -103,6 +104,8 @@ it costs money and needs `ANTHROPIC_API_KEY`). `train.py` writes `runs/<name>/re
 | `tools/export_onnx.py . runs/<name>` | ONNX export; checks fidelity, accuracy and latency |
 | `tools/quantize_variants.py . runs/<name>` | compares int8 variants and fp16: size, speed, agreement with fp32 |
 | `tools/export_app_bundle.py . runs/<name> --out export/<name>` | model, tokenizer, temperatures, word ratings and vectors for the app |
+| `tools/export_directions.py . --bundle export/<name>` | adds `word_directions.bin/.json` to a bundle: each word's position along brightness, warmth, energy, weight, mood (for the echo feature) |
+| `tools/experiment_offsets*.py .` | can a melodic shape replay as a word-path shape? (1: raw vector arrows, no; 2: moves along named directions, yes; 3: tuning and motifs) |
 | `tools/make_keyboard_eval.py` | regenerates `eval/keyboard_eval.jsonl` |
 | `tools/bench.py`, `tools/diag_data.py`, `tools/diag_model.py` | training speed; data shortcuts; what a model really answers |
 
