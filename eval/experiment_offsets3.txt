@@ -1,0 +1,87 @@
+== 1. single steps: 523 replays (150 real steps x up to 4 starts), 44s
+
+app's normal step (no shape):   move match 0.00 | linked 28%
+random word from the same pool: move match -0.00
+
+K = words the model chooses among; w = how much move match counts against the model's judgement
+ K    w  | move match  >0.7  | linked
+ 4   0.0  |   0.73       66%  |   16%
+ 4   0.5  |   0.74       66%  |   16%
+ 4   1.0  |   0.74       68%  |   16%
+ 4   2.0  |   0.75       68%  |   16%
+ 4   3.0  |   0.76       70%  |   16%
+ 4   5.0  |   0.77       72%  |   15%
+ 8   0.0  |   0.65       52%  |   25%
+ 8   0.5  |   0.66       53%  |   25%
+ 8   1.0  |   0.66       55%  |   25%
+ 8   2.0  |   0.69       58%  |   24%
+ 8   3.0  |   0.71       61%  |   23%
+ 8   5.0  |   0.74       66%  |   22%
+16   0.0  |   0.53       37%  |   33%
+16   0.5  |   0.56       39%  |   32%
+16   1.0  |   0.58       43%  |   32%
+16   2.0  |   0.62       48%  |   30%
+16   3.0  |   0.66       54%  |   30%
+16   5.0  |   0.71       61%  |   26%
+29   0.0  |   0.35       22%  |   43%
+29   0.5  |   0.41       25%  |   43%
+29   1.0  |   0.46       29%  |   42%
+29   2.0  |   0.55       38%  |   38%
+29   3.0  |   0.62       46%  |   35%
+29   5.0  |   0.70       59%  |   28%
+(linked: +-2% standard error at this sample size)
+
+recommended: K=29, w=5 -> move match 0.70, linked 28% (app's normal step: 28%)
+examples at the recommended setting:
+  fever -> sweat   replayed from   popcorn -> gingerbread   (move match 0.94)
+  intensity -> passion   replayed from   cook -> roasting   (move match 0.60)
+  leather -> fashion   replayed from   runner -> sporty   (move match 0.77)
+  bow -> ribbon   replayed from   smash -> boom   (move match 0.75)
+  fever -> sweat   replayed from   flip -> skim   (move match 0.84)
+  bow -> ribbon   replayed from   velvet -> lavender   (move match 0.96)
+  lounge -> pillow   replayed from   whistle -> whispering   (move match 0.92)
+  smell -> spicy   replayed from   razor -> hairdo   (move match 0.62)
+  wool -> sheep   replayed from   extinction -> collapse   (move match 0.84)
+  leather -> fashion   replayed from   lawn -> green   (move match 0.58)
+
+== 2. motifs (step by step, chain so far as context)
+  peaceful -> relaxed -> comfort
+     K=16 w=5: church -> gospel -> prayer   (shape match 0.62)
+     K= 8 w=5: church -> gospel -> prayer   (shape match 0.62)
+  peaceful -> relaxed -> comfort
+     K=16 w=5: coffin -> death -> grave   (shape match 0.48)
+     K= 8 w=5: coffin -> death -> grave   (shape match 0.48)
+  peaceful -> relaxed -> comfort
+     K=16 w=5: scoop -> grab -> tug   (shape match 0.63)
+     K= 8 w=5: scoop -> sprinkle -> pour   (shape match 0.63)
+  fetch -> bucket -> vessel
+     K=16 w=5: jaw -> chisel -> steel   (shape match 0.74)
+     K= 8 w=5: jaw -> chisel -> steel   (shape match 0.74)
+3-word motifs (80 motifs x up to 3 starts; linked: +-3% standard error):
+  K= 8 w=3.0 | step move match 0.71 | whole-shape match 0.68 (>0.7: 54%) | linked 17% | n=236
+  K= 8 w=5.0 | step move match 0.74 | whole-shape match 0.70 (>0.7: 59%) | linked 17% | n=236
+  K=16 w=2.0 | step move match 0.62 | whole-shape match 0.60 (>0.7: 42%) | linked 27% | n=224
+  K=16 w=5.0 | step move match 0.71 | whole-shape match 0.68 (>0.7: 54%) | linked 21% | n=226
+  K=29 w=3.0 | step move match 0.64 | whole-shape match 0.62 (>0.7: 39%) | linked 28% | n=196
+  K=29 w=5.0 | step move match 0.71 | whole-shape match 0.68 (>0.7: 52%) | linked 23% | n=197
+  throne -> crown -> queen -> castle
+     K=16 w=5: cracked -> splinter -> fracture -> skeleton   (shape match 0.76)
+     K= 8 w=5: cracked -> brittle -> fracture -> skeleton   (shape match 0.76)
+  throne -> crown -> queen -> castle
+     K=16 w=5: mythology -> fairytale -> storytelling -> lore   (shape match 0.86)
+     K= 8 w=5: mythology -> fairytale -> storytelling -> lore   (shape match 0.86)
+  throne -> crown -> queen -> castle
+     K=16 w=5: sunrise -> sunshine -> warmth -> comfort   (shape match 0.68)
+     K= 8 w=5: sunrise -> sunshine -> warmth -> comforting   (shape match 0.75)
+  glad -> smiling -> joy -> pain
+     K=16 w=5: listening -> murmur -> humming -> silent   (shape match 0.88)
+     K= 8 w=5: listening -> meditating -> spiritual -> totem   (shape match 0.72)
+4-word motifs (80 motifs x up to 3 starts; linked: +-3% standard error):
+  K= 8 w=3.0 | step move match 0.71 | whole-shape match 0.68 (>0.7: 49%) | linked 20% | n=238
+  K= 8 w=5.0 | step move match 0.75 | whole-shape match 0.71 (>0.7: 60%) | linked 17% | n=238
+  K=16 w=2.0 | step move match 0.64 | whole-shape match 0.62 (>0.7: 36%) | linked 27% | n=227
+  K=16 w=5.0 | step move match 0.72 | whole-shape match 0.69 (>0.7: 53%) | linked 22% | n=227
+  K=29 w=3.0 | step move match 0.64 | whole-shape match 0.62 (>0.7: 34%) | linked 28% | n=184
+  K=29 w=5.0 | step move match 0.71 | whole-shape match 0.68 (>0.7: 48%) | linked 22% | n=183
+
+7717 model calls, 296s
