@@ -28,9 +28,18 @@ correspondences: high = bright, light, small; low = dark, heavy, big) and throug
    ~82%), cross-checked by geometry (how spread out the recent words' vectors are); if not, drift back to an
    anchor word or start a fresh theme.
 
-**Shapes -> shapes (stage 3).** When the player repeats a motif from a new note, reuse its word steps as **offsets**:
-target = current word + the earlier step's vector (analogy arithmetic), and let the model pick the playable word
-nearest that point that still continues the chain. Experimental; tuned by ear and by the agent tests.
+**Shapes -> shapes (stage 3).** When the player repeats a motif from a new note (in any key), replay the same shape of
+**moves** from the current word. A move is a step's change along **5 named directions** learned from the ratings:
+brightness, warmth, energy (arousal), weight, mood (valence). Candidates are neighbours at the step's distance whose
+move best matches the remembered one; the model picks the one that still continues the chain.
+
+Why named directions and not raw vector arithmetic (`tools/experiment_offsets.py`, `experiment_offsets2.py`):
+replaying a raw word-vector arrow (target = current + (b - a)) gives no alignment (0.03; random 0.00), and even the
+best playable word only reaches 0.13 -- the 6,132-word vocabulary doesn't sit in most of the 300 directions. Moves along
+the 5 directions (each captures its quality at r 0.80-0.90) replay with a match of 0.74 (66% above 0.7) vs 0.00 for a
+random neighbour. The cost at the tested setting: picks are less often words the association data links (29% vs 38%);
+balancing that is the first tuning task. It also tells the thesis more clearly: meaning as a geometry of *named*
+directions.
 
 **Absolute mode (fallback, and the first thing built):** key position sets a target pitch (C4 low ... E6 high);
 candidates are the last word's nearest neighbours, re-weighted by pitch fit from the table.
@@ -91,16 +100,25 @@ geometry decides where to look, the model judges what makes sense.
 **Status (2026-11-08):** stages 1 and 2 built in `~/Developer/pt1` (git). Bands calibrated from data
 (`tools/calibrate_bands.py`): close 0.30-0.55, related 0.18-0.30, distant 0.08-0.18, synonym zone > 0.55 excluded.
 Agent test: repeated notes ~0.42 similarity, octave leaps ~0.13, rising scales lift every step, synonym-zone picks
-0% (absolute mode: 29-71%). Think-ahead ~0.4-0.5 s per note in the browser. Next: tuning by ear, phone check,
-stage 3.
+0% (absolute mode: 29-71%). Think-ahead ~0.4-0.5 s per note in the browser. Next: stage 3 (below; experiments
+done 2026-11-09), hosting, phone check, tuning by ear.
 
 **Stage 2 -- intervals -> steps (small)**
 6. Step size and direction from the interval; candidate selection by distance band and rating drift.
 7. Agent tests: play scales, leaps and repeated notes; check step sizes and directions in the decisions.
 
-**Stage 3 -- shapes -> shapes (experimental)**
-8. Motif detection (same interval pattern from a new note) and offset reuse via vector arithmetic.
-9. Tune by ear and by agent tests; draw both shapes in the panel.
+**Stage 3 -- shapes -> shapes, as moves along named directions** (next main feature; experiments done)
+8. Tuning experiment (offline): balance move match against the model's judgement and candidate count; target move
+   match ~0.7 with the association-linked rate back towards ~38%; check 3-4-note motifs, not just single steps.
+9. Ship the directions: a small export (each playable word's position on the 5 directions) in the bundle.
+10. Engine: record steps as (interval, move); detect repeated motifs in any key; aim continuing keys at the
+    remembered move, fall back to the normal step when nothing matches. Ordinary steps also take their direction
+    from the learned directions instead of the single brightness rating.
+11. Map view (outside the keyboard; ask the user where): the word path on two named axes (e.g. dark <-> bright,
+    calm <-> energetic), fixed for every player, repeated motifs in matching colours, the melody's shape alongside.
+12. Plain-language echo line in "how it works"; unit tests for motif and move matching; a Playwright agent test that
+    plays a motif and its transposition and reports the move match (the measurable version of the thesis).
+13. Tune by ear with the user.
 
 **Ship**
-10. Model on HF, app on Cloudflare Pages; credits, model card, blog write-up linking the two.
+14. Model on HF, app on Cloudflare Pages; credits, model card, blog write-up linking the two.
