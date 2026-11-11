@@ -4,6 +4,8 @@ license_name: cc-by-nc-4.0-and-cc-by-sa-4.0
 license_link: LICENSE
 language: en
 pipeline_tag: text-ranking
+library_name: onnx
+inference: false
 tags: [onnx, cross-encoder, calibrated, word-association, lexical-semantics, browser, distillation, music]
 base_model: sentence-transformers/all-MiniLM-L6-v2
 ---
@@ -22,7 +24,7 @@ higher keys pick brighter words); the model only answers the word questions, so 
 ```
 state:    Chain: ocean -> wave
 question: Which word should the next key play?
-options:  surf, foam, tide, shell, harbor, ...      ->  surf 0.41, tide 0.22, foam 0.15, ...
+options:  surf, foam, tide, shell, harbor       ->  tide 0.55, surf 0.39, harbor 0.03, shell 0.02, foam 0.01
 ```
 
 - **23 MB** (int8 ONNX), runs entirely in the browser with onnxruntime-web (WebAssembly); nothing leaves the
@@ -33,8 +35,38 @@ options:  surf, foam, tide, shell, harbor, ...      ->  surf 0.41, tide 0.22, fo
 - Question types: `choice` (pick one), `score` (pick a level on a rubric), `noul` (calibrated yes/no).
 - Honest when unsure: trained on questions with no right answer, so off-topic questions get spread-out probability.
 
-Shipped file: v5, training seed 0, int8 (`runs/minilm_v5_s0`). Evaluation tables below are the **mean of 2 training
-seeds** (fp32) unless marked otherwise.
+Shipped file: v5, quantized to int8. Evaluation tables below are the **mean of 2 training runs** (fp32, before
+quantization) unless marked otherwise.
+
+## Usage (Python)
+
+```python
+import json, numpy as np, onnxruntime as ort
+from tokenizers import Tokenizer
+
+tok = Tokenizer.from_file("tokenizer.json")
+tok.enable_padding(); tok.enable_truncation(64)
+sess = ort.InferenceSession("model.int8.onnx")
+temps = json.load(open("temps.json"))["temps"]
+
+def ask(state, question, options, qtype="choice"):
+    enc = tok.encode_batch([(f"{state} {question}", o) for o in options])
+    feeds = {name: np.array([getattr(e, attr) for e in enc], dtype=np.int64)
+             for name, attr in [("input_ids", "ids"), ("attention_mask", "attention_mask"), ("token_type_ids", "type_ids")]}
+    logits = sess.run(None, feeds)[0] / temps[qtype]
+    p = np.exp(logits - logits.max()); p /= p.sum()
+    return dict(zip(options, p.astype(float).round(3).tolist()))
+
+ask("Chain: ocean -> wave", "Which word should the next key play?", ["surf", "tax", "shell", "invoice"])
+# {'surf': 0.963, 'tax': 0.0, 'shell': 0.035, 'invoice': 0.002}
+
+# the word ratings need no model: one row of 15 integers (1-9) per word, in the order of "dims"
+ratings = json.load(open("word_ratings.json"))
+dict(zip(ratings["dims"], ratings["words"]["ocean"]))   # {'valence': 8, 'arousal': 5, ..., 'brightness': 6, ...}
+```
+
+In the browser the same steps run with onnxruntime-web and a WordPiece tokenizer, in a Web Worker (see the app's
+`src/engine/`; its tokenizer and scorer are parity-tested against this Python reference).
 
 ## Intended use
 
@@ -44,14 +76,14 @@ chain, whether a chain is still coherent, how a word rates on a quality such as 
 - **Word games:** the next word in a chain, the odd one out, "which of these is warmest?"
 - **Writing helpers:** a darker or brighter alternative, synonyms ranked by a quality.
 - **Instruments and visuals:** map a slider, key or colour to word qualities, as the Semantic Keyboard does.
-- **Research:** a small example of a calibrated "System One" scorer that runs in the browser and is honest when a
+- **Research:** a small example of a calibrated "System One" scorer (fast, intuitive judgement, in Kahneman's sense) that runs in the browser and is honest when a
   question has no right answer.
 
 The word ratings and the 5 word directions shipped alongside it (see Files) can also be used on their own, without
 the model.
 
 There is no hosted widget on this page (the model is an ONNX cross-encoder with its own question format): try it in
-the Semantic Keyboard demo, or with the Python example below.
+the Semantic Keyboard demo, or with the Python example above.
 
 **Out of scope:** decisions about people (hiring, moderation, profiling or anything similar), factual question
 answering, and text generation. It knows word associations and word qualities, not facts about the world.
@@ -78,35 +110,6 @@ alongside it (`word_ratings.json`), which is both more accurate and instant.
 | `word_directions.bin`, `word_directions.json` | each playable word's position along 5 named directions (brightness, warmth, energy = arousal, weight, mood = valence), float32, 6,132 x 5, same word order as `word_vectors.json`. Derived from the Claude ratings and the Numberbatch vectors: ridge regression of the ratings on the vectors (fit r 0.80-0.90), see `tools/export_directions.py`. The app describes a step between two words as its move along these directions, so a repeated melody can replay the same moves | CC BY-SA 4.0 |
 
 See `LICENSE` for details.
-
-## Usage (Python)
-
-```python
-import json, numpy as np, onnxruntime as ort
-from tokenizers import Tokenizer
-
-tok = Tokenizer.from_file("tokenizer.json")
-tok.enable_padding(); tok.enable_truncation(64)
-sess = ort.InferenceSession("model.int8.onnx")
-temps = json.load(open("temps.json"))["temps"]
-
-def ask(state, question, options, qtype="choice"):
-    enc = tok.encode_batch([(f"{state} {question}", o) for o in options])
-    feeds = {name: np.array([getattr(e, attr) for e in enc], dtype=np.int64)
-             for name, attr in [("input_ids", "ids"), ("attention_mask", "attention_mask"), ("token_type_ids", "type_ids")]}
-    logits = sess.run(None, feeds)[0] / temps[qtype]
-    p = np.exp(logits - logits.max()); p /= p.sum()
-    return dict(zip(options, p.round(3)))
-
-ask("Chain: ocean -> wave", "Which word should the next key play?", ["surf", "tax", "shell", "invoice"])
-
-# the word ratings need no model: one row of 15 integers (1-9) per word, in the order of "dims"
-ratings = json.load(open("word_ratings.json"))
-dict(zip(ratings["dims"], ratings["words"]["ocean"]))   # {'valence': 8, 'arousal': 5, ..., 'brightness': 6, ...}
-```
-
-In the browser the same steps run with onnxruntime-web and a WordPiece tokenizer, in a Web Worker (see the app's
-`src/engine/`; its tokenizer and scorer are parity-tested against this Python reference).
 
 ## Training
 
@@ -146,7 +149,7 @@ training vocabulary, 4,249 added) with all 15 dimensions.
 |---|---|---|---|
 | unseen words | words never trained on | 86% | 93% |
 | unseen wordings | 4 held-out phrasings per family | 76% | 89% |
-| unseen family | "which word is most exciting?" -- never trained on | 60% (chance 25%), ECE 0.14 | |
+| unseen family | "which word is most exciting?" -- never trained on | 60% (chance 25%), calibration error (ECE) 0.14 | |
 
 **Keyboard eval** (`eval/keyboard_eval.jsonl`: 177 hand-written questions the app will actually ask, answers judged by
 hand; mean of 2 seeds):
@@ -166,12 +169,12 @@ questions (6 with four options, 0.25 each; 4 yes/no, 0.5 each). Before the no-an
 
 **App-realistic next word** (`tools/eval_app.py`, mean of 2 seeds): given a chain ending in a held-out word and that
 word's 29 nearest playable neighbours as options, the model's top pick is a word the **LLM free-association data
-(LWOW) links to it** 65% of the time (random pick: 11%; v4: 54%), and one is in its top 3 83% of the time. Training on
+(LWOW) links to it** 65% of the time (random pick: 11%; an earlier version: 54%), and one is in its top 3 83% of the time. Training on
 this exact format cost some chain coherence (89% -> 82%) and timbre wording (82% -> 73%); in the app, pitch and
 brightness come from the ratings table instead, and coherence can be cross-checked geometrically.
 
-**int8:** per-channel dynamic quantization keeps ~93% of answers identical to fp32 over 10k questions (measured on
-v4) and stays within ~1-3 points of fp32 on every split.
+**int8:** per-channel dynamic quantization keeps ~93% of answers identical to fp32 over 10k questions (measured on an
+earlier version) and stays within ~1-3 points of fp32 on every split.
 
 ## Limitations
 
