@@ -38,7 +38,13 @@ options:  surf, foam, tide, shell, harbor       ->  tide 0.55, surf 0.39, harbor
 Shipped file: v5, quantized to int8. Evaluation tables below are the **mean of 2 training runs** (fp32, before
 quantization) unless marked otherwise.
 
-## Usage (Python)
+## Usage
+
+### Python
+
+```bash
+pip install onnxruntime tokenizers numpy
+```
 
 ```python
 import json, numpy as np, onnxruntime as ort
@@ -65,8 +71,50 @@ ratings = json.load(open("word_ratings.json"))
 dict(zip(ratings["dims"], ratings["words"]["ocean"]))   # {'valence': 8, 'arousal': 5, ..., 'brightness': 6, ...}
 ```
 
-In the browser the same steps run with onnxruntime-web and a WordPiece tokenizer, in a Web Worker (see the app's
-`src/engine/`; its tokenizer and scorer are parity-tested against this Python reference).
+### JavaScript (browser)
+
+The same steps with [onnxruntime-web](https://onnxruntime.ai/docs/tutorials/web/) for the model and
+[Transformers.js](https://huggingface.co/docs/transformers.js) for the tokenizer only.
+
+```bash
+npm install onnxruntime-web @huggingface/transformers
+```
+
+```js
+import * as ort from "onnxruntime-web";
+import { AutoTokenizer } from "@huggingface/transformers";
+
+const REPO = "<user>/<model-name>";
+const BASE = `https://huggingface.co/${REPO}/resolve/main/`;
+const tokenizer = await AutoTokenizer.from_pretrained(REPO);
+const session = await ort.InferenceSession.create(BASE + "model.int8.onnx");
+const { temps } = await (await fetch(BASE + "temps.json")).json();
+
+async function ask(state, question, options, type = "choice") {
+  const enc = tokenizer(options.map(() => `${state} ${question}`), {
+    text_pair: options, padding: true, truncation: true, max_length: 64,
+  });
+  const int64 = (t) => new ort.Tensor("int64", t.data, t.dims);
+  const out = await session.run({
+    input_ids: int64(enc.input_ids), attention_mask: int64(enc.attention_mask), token_type_ids: int64(enc.token_type_ids),
+  });
+  const logits = Array.from(out.logits.data, (x) => x / temps[type]);
+  const max = Math.max(...logits);
+  const exp = logits.map((x) => Math.exp(x - max)), sum = exp.reduce((a, b) => a + b);
+  return Object.fromEntries(options.map((o, i) => [o, +(exp[i] / sum).toFixed(3)]));
+}
+
+await ask("Chain: ocean -> wave", "Which word should the next key play?", ["surf", "tax", "shell", "invoice"]);
+// { surf: 0.963, tax: 0, shell: 0.035, invoice: 0.002 }
+```
+
+The Semantic Keyboard runs these steps in a Web Worker with its own small WordPiece tokenizer (see the app's
+`src/engine/`, parity-tested against the Python reference above).
+
+**Small differences between runs are expected.** The int8 model scales its numbers by the whole batch it is given, so
+the same option can score a little differently depending on which other options are scored with it, and the browser
+runtime rounds slightly differently from native onnxruntime. In testing, probabilities moved by up to ~0.05 while the
+ranking held.
 
 ## Intended use
 
