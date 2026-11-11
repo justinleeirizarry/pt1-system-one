@@ -4,15 +4,20 @@ license_name: cc-by-nc-4.0-and-cc-by-sa-4.0
 license_link: LICENSE
 language: en
 pipeline_tag: text-ranking
-tags: [onnx, cross-encoder, calibration, browser, word-association, distillation, music]
+tags: [onnx, cross-encoder, calibrated, word-association, lexical-semantics, browser, distillation, music]
 base_model: sentence-transformers/all-MiniLM-L6-v2
 ---
 
 # [Model name TBD]
 
-A tiny "System One" model behind the **Semantic Keyboard**, a browser instrument inspired by the Casio PT-1 whose keys
-play words instead of notes. Given a **state**, a **question** and a list of **options**, it scores every option in
-one parallel pass and returns **calibrated probabilities**. No text generation.
+A small, calibrated scorer for **questions about words**: which word goes with another, which continues a chain,
+which is the odd one out, how bright, warm or calm a word feels. Given a **state**, a **question** and a list of
+**options**, it scores every option in one parallel pass and returns **calibrated probabilities**: when it is unsure,
+it says so. No text generation. It is small enough (23 MB) to run in a web page.
+
+It was built for the **Semantic Keyboard**, a browser instrument inspired by the Casio PT-1 whose keys play words
+instead of notes. The music lives in the app (how far you move between keys sets how related the next word is, and
+higher keys pick brighter words); the model only answers the word questions, so it can be used without the keyboard.
 
 ```
 state:    Chain: ocean -> wave
@@ -34,8 +39,19 @@ seeds** (fp32) unless marked otherwise.
 ## Intended use
 
 Scoring a small set of candidate words (or short options) against a question about words: which word continues a
-chain, whether a chain is still coherent, how a word rates on a quality such as brightness or tone. Built for a
-playful music toy and for studying small, calibrated "System One" scorers.
+chain, whether a chain is still coherent, how a word rates on a quality such as brightness or tone. For example:
+
+- **Word games:** the next word in a chain, the odd one out, "which of these is warmest?"
+- **Writing helpers:** a darker or brighter alternative, synonyms ranked by a quality.
+- **Instruments and visuals:** map a slider, key or colour to word qualities, as the Semantic Keyboard does.
+- **Research:** a small example of a calibrated "System One" scorer that runs in the browser and is honest when a
+  question has no right answer.
+
+The word ratings and the 5 word directions shipped alongside it (see Files) can also be used on their own, without
+the model.
+
+There is no hosted widget on this page (the model is an ONNX cross-encoder with its own question format): try it in
+the Semantic Keyboard demo, or with the Python example below.
 
 **Out of scope:** decisions about people (hiring, moderation, profiling or anything similar), factual question
 answering, and text generation. It knows word associations and word qualities, not facts about the world.
