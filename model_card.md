@@ -109,7 +109,7 @@ await ask("Chain: ocean -> wave", "Which word should the next key play?", ["surf
 ```
 
 The Semantic Keyboard runs these steps in a Web Worker with its own small WordPiece tokenizer (see the app's
-`src/engine/`, parity-tested against the Python reference above).
+`src/engine/`).
 
 **Small differences between runs are expected.** The int8 model scales its numbers by the whole batch it is given, so
 the same option can score a little differently depending on which other options are scored with it, and the browser
@@ -129,9 +129,6 @@ chain, whether a chain is still coherent, how a word rates on a quality such as 
 
 The word ratings and the 5 word directions shipped alongside it (see Files) can also be used on their own, without
 the model.
-
-There is no hosted widget on this page (the model is an ONNX cross-encoder with its own question format): try it in
-the Semantic Keyboard demo, or with the Python example above.
 
 **Out of scope:** decisions about people (hiring, moderation, profiling or anything similar), factual question
 answering, and text generation. It knows word associations and word qualities, not facts about the world.
