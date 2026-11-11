@@ -73,7 +73,7 @@ alongside it (`word_ratings.json`), which is both more accurate and instant.
 | `model.int8.onnx` | the model; inputs `input_ids`, `attention_mask`, `token_type_ids` (one row per option), output one logit per row | CC BY-NC 4.0 |
 | `tokenizer.json`, `tokenizer_config.json` | the base model's WordPiece tokenizer; encode `(state + " " + question, option)` as a text pair, max 64 tokens | Apache 2.0 |
 | `temps.json` | per-type temperatures: divide logits by `temps[type]` before the softmax | CC BY-NC 4.0 |
-| `word_ratings.json` | the 6,132 playable words x 15 dimensions (valence, arousal, dominance, concreteness, brightness, loudness, warmth, speed, weight, hardness, age, dreaminess, pitch, evocative, suitable), integers 1-9. **All 15 dimensions are Claude ratings**; no human rating data is included. Format `{"dims": [...], "words": {word: [...]}}` | CC BY-NC 4.0 |
+| `word_ratings.json` | the 6,132 playable words x 15 dimensions (valence, arousal, dominance, concreteness, brightness, loudness, warmth, speed, weight, hardness, age, dreaminess, pitch, evocative, suitable), integers 1-9, rated by Claude (see Training) | CC BY-NC 4.0 |
 | `word_vectors.bin`, `word_vectors.json` | ConceptNet Numberbatch 17.06 vectors for the same words (subset, unit length, float16): the app's candidates for the next key are the last word's nearest neighbours | CC BY-SA 4.0 |
 | `word_directions.bin`, `word_directions.json` | each playable word's position along 5 named directions (brightness, warmth, energy = arousal, weight, mood = valence), float32, 6,132 x 5, same word order as `word_vectors.json`. Derived from the Claude ratings and the Numberbatch vectors: ridge regression of the ratings on the vectors (fit r 0.80-0.90), see `tools/export_directions.py`. The app describes a step between two words as its move along these directions, so a repeated melody can replay the same moves | CC BY-SA 4.0 |
 
@@ -99,6 +99,10 @@ def ask(state, question, options, qtype="choice"):
     return dict(zip(options, p.round(3)))
 
 ask("Chain: ocean -> wave", "Which word should the next key play?", ["surf", "tax", "shell", "invoice"])
+
+# the word ratings need no model: one row of 15 integers (1-9) per word, in the order of "dims"
+ratings = json.load(open("word_ratings.json"))
+dict(zip(ratings["dims"], ratings["words"]["ocean"]))   # {'valence': 8, 'arousal': 5, ..., 'brightness': 6, ...}
 ```
 
 In the browser the same steps run with onnxruntime-web and a WordPiece tokenizer, in a Web Worker (see the app's
@@ -202,6 +206,9 @@ v4) and stays within ~1-3 points of fp32 on every split.
 Licensed per file (see the Files table and `LICENSE`): the model, temperatures and ratings under **CC BY-NC 4.0**
 (non-commercial, because training used the Warriner norms); the word vectors and the word directions derived from them under **CC BY-SA 4.0**, as required by
 ConceptNet Numberbatch; the tokenizer under Apache 2.0 from the base model.
+
+`word_ratings.json` contains only ratings generated with Claude. The human norms used in training (Warriner et al.
+2013, Brysbaert et al. 2014) are not included in this repository.
 
 Built with:
 
