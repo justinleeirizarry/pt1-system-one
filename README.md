@@ -13,6 +13,9 @@ question: Which word should the next key play?
 options:  surf, foam, tide, shell, harbor, ...      ->  surf 0.41, tide 0.22, foam 0.15, ...
 ```
 
+The model is called **Toney Soprano** and is on Hugging Face at
+[actuallywolverine/tony-soprano](https://huggingface.co/actuallywolverine/tony-soprano).
+
 **23 MB, ~55 ms for 29 options on one CPU thread, runs entirely in the browser.** See the [model card](model_card.md).
 
 ## Highlights
@@ -28,23 +31,25 @@ options:  surf, foam, tide, shell, harbor, ...      ->  surf 0.41, tide 0.22, fo
   low, dark note?", it answers 73-82% correctly.
 - **Honest when unsure.** Training on unanswerable questions cut its confidence on nonsense questions from 0.70 to
   0.52 (honest: 0.35) without hurting real answers.
-- **Small and fast.** Per-channel int8 quantization: 91 -> 23 MB with 92.6% of answers unchanged; the app scores ahead
-  of each key press so play feels instant.
+- **Small and fast.** Per-channel int8 quantization: 91 -> 23 MB with 92.9% of answers unchanged on v5
+  (`tools/int8_agreement.py`); the app scores ahead of each key press so play feels instant.
 
 ## Results
 
-Shipped model: v5 (`runs/minilm_v5_s0`, bundle in `export/pt1-v5/`). Means of 2-3 training seeds.
+Shipped model: v5 (`runs/minilm_v5_s0`, bundle in `export/pt1-v5/`). Means of 2-3 training seeds. The first
+column is the untuned base model with no training at all: cosine similarity between the state and question and each
+option, highest wins (`tools/baseline_cosine.py`, keyboard eval only).
 
-| | v1 baseline (MiniLM) | v4 (+ LLM-rated concepts) | v5 (+ app-format next word) |
-|---|---|---|---|
-| unseen words: choice / yes-no | 86% / 94% | 85% / 93% | 86% / 93% |
-| unseen wordings (4 per family): choice | 77% | 75% | 76% |
-| unseen family ("most exciting"): accuracy / ECE | 46% / 0.26 | **60% / 0.12** | 60% / 0.14 |
-| keyboard eval: next word / coherence | 97% / 90% | 100% / 89% | 100% / 82% |
-| keyboard eval: timbre ("low, dark note") | 58% | **82%** | 73% |
-| keyboard eval: new rating scales, within one | 66% | 88% | **92%** |
-| confidence on no-answer questions (honest 0.35) | 0.70 | **0.52** | 0.52 |
-| next word among 29 related playable words (random 11%) | -- | 54% | **65%** |
+| | untuned MiniLM (cosine) | v1 baseline (MiniLM) | v4 (+ LLM-rated concepts) | v5 (+ app-format next word) |
+|---|---|---|---|---|
+| unseen words: choice / yes-no | -- | 86% / 94% | 85% / 93% | 86% / 93% |
+| unseen wordings (4 per family): choice | -- | 77% | 75% | 76% |
+| unseen family ("most exciting"): accuracy / ECE | -- | 46% / 0.26 | **60% / 0.12** | 60% / 0.14 |
+| keyboard eval: next word / coherence | 90% / 50% | 97% / 90% | 100% / 89% | 100% / 82% |
+| keyboard eval: timbre ("low, dark note") | 36% | 58% | **82%** | 73% |
+| keyboard eval: new rating scales, within one | 59% | 66% | 88% | **92%** |
+| confidence on no-answer questions (honest 0.35) | no probabilities | 0.70 | **0.52** | 0.52 |
+| next word among 29 related playable words (random 11%) | -- | -- | 54% | **65%** |
 
 v5 trades some coherence and timbre-wording accuracy for a much better pick on the app's main question; the app
 takes pitch and brightness from the ratings table instead.
@@ -103,6 +108,8 @@ it costs money and needs `ANTHROPIC_API_KEY`). `train.py` writes `runs/<name>/re
 | `tools/compare_embeddings.py .` | which embedding surfaces the most associated words as candidates |
 | `tools/export_onnx.py . runs/<name>` | ONNX export; checks fidelity, accuracy and latency |
 | `tools/quantize_variants.py . runs/<name>` | compares int8 variants and fp16: size, speed, agreement with fp32 |
+| `tools/int8_agreement.py .` | the shipped v5 int8 model against fp32: same-answer rate per eval split |
+| `tools/baseline_cosine.py` | untuned all-MiniLM-L6-v2 cosine baseline on the keyboard eval |
 | `tools/export_app_bundle.py . runs/<name> --out export/<name>` | model, tokenizer, temperatures, word ratings and vectors for the app |
 | `tools/export_directions.py . --bundle export/<name>` | adds `word_directions.bin/.json` to a bundle: each word's position along brightness, warmth, energy, weight, mood (for the echo feature) |
 | `tools/experiment_offsets*.py .` | can a melodic shape replay as a word-path shape? (1: raw vector arrows, no; 2: moves along named directions, yes; 3: tuning and motifs) |
