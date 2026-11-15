@@ -7,7 +7,6 @@ everything a browser runtime (onnxruntime-web + a tokenizer) needs. The ONNX gra
 Usage: python tools/export_onnx.py . runs/minilm_v1 [--questions data/questions]
 """
 import argparse, json, os, statistics, sys, time
-import numpy as np
 import torch
 
 ap = argparse.ArgumentParser()

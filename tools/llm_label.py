@@ -18,7 +18,7 @@ Usage:
   python tools/llm_label.py --collect --tag T                 # -> data/llm_labels/T.json
 Needs ANTHROPIC_API_KEY (or another credential the anthropic SDK resolves).
 """
-import argparse, json, os, sys, time
+import argparse, json, os, time
 import numpy as np
 
 MODEL = "claude-opus-5-5"

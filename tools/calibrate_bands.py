@@ -6,7 +6,7 @@ similarity of direct associations (LWOW), two-step associations, random pairs, a
 neighbour, so band edges follow the data rather than guesses.
 
 Usage: python tools/calibrate_bands.py . export/pt1-v5
-Result used in the app (pt1/src/engine/brain.ts BANDS): synonym zone > 0.55 (90th percentile of direct
+Result used in the app (semantic-keyboard/src/engine/brain.ts BANDS): synonym zone > 0.55 (90th percentile of direct
 associations, excluded), close 0.30-0.55, medium 0.18-0.30, far 0.08-0.18 (two-step associations, above random).
 """
 import json, sys

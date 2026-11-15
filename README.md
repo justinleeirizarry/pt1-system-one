@@ -16,7 +16,7 @@ options:  surf, foam, tide, shell, harbor, ...      ->  surf 0.41, tide 0.22, fo
 The model is called **Toney Soprano** and is on Hugging Face at
 [actuallywolverine/toney-soprano](https://huggingface.co/actuallywolverine/toney-soprano).
 
-**23 MB, ~55 ms for 29 options on one CPU thread, runs entirely in the browser.** See the [model card](model_card.md).
+**23 MB, ~55 ms for 29 options on one CPU thread, runs entirely in the browser.** See the [model card](https://huggingface.co/actuallywolverine/toney-soprano).
 
 ## Highlights
 
@@ -55,13 +55,13 @@ v5 trades some coherence and timbre-wording accuracy for a much better pick on t
 takes pitch and brightness from the ratings table instead.
 
 The original from-scratch baseline (1.4M parameters) reached 28% on the unseen family -- chance -- and had memorised
-its question templates. `HANDOFF.md` is the full lab notebook: every experiment, including the ones that didn't work.
+its question templates.
 
 ## Pipeline
 
 ```
 python3 -m venv .venv
-.venv/bin/pip install wordfreq numpy scipy torch transformers onnx onnxruntime onnxscript onnxconverter-common anthropic gensim
+.venv/bin/pip install -r requirements.txt
 
 .venv/bin/python prepare_data.py          # ~1 min: vocabulary, GloVe, ratings, associations -> data/
 .venv/bin/python make_questions.py        # ~2 min: ~138k training questions + eval splits -> data/questions
@@ -111,6 +111,7 @@ it costs money and needs `ANTHROPIC_API_KEY`). `train.py` writes `runs/<name>/re
 | `tools/int8_agreement.py .` | the shipped v5 int8 model against fp32: same-answer rate per eval split |
 | `tools/baseline_cosine.py` | untuned all-MiniLM-L6-v2 cosine baseline on the keyboard eval |
 | `tools/export_app_bundle.py . runs/<name> --out export/<name>` | model, tokenizer, temperatures, word ratings and vectors for the app |
+| `tools/calibrate_bands.py . export/<name>` | similarity of real associations in the shipped vectors: where the app's step-size bands come from |
 | `tools/export_directions.py . --bundle export/<name>` | adds `word_directions.bin/.json` to a bundle: each word's position along brightness, warmth, energy, weight, mood (for the echo feature) |
 | `tools/experiment_offsets*.py .` | can a melodic shape replay as a word-path shape? (1: raw vector arrows, no; 2: moves along named directions, yes; 3: tuning and motifs) |
 | `tools/make_keyboard_eval.py` | regenerates `eval/keyboard_eval.jsonl` |
@@ -118,7 +119,7 @@ it costs money and needs `ANTHROPIC_API_KEY`). `train.py` writes `runs/<name>/re
 
 ## Sources and licences
 
-The published files are licensed per file (see `LICENSE` and the [model card](model_card.md)): the model,
+The published files are licensed per file (see `LICENSE` and the [model card](https://huggingface.co/actuallywolverine/toney-soprano)): the model,
 temperatures and ratings under CC BY-NC 4.0 (training used the non-commercial Warriner norms), the word vectors under
 CC BY-SA 4.0 as ConceptNet Numberbatch requires, the tokenizer under Apache 2.0. Never redistribute `data/props.npy`
 (raw Warriner ratings). The shipped `word_ratings.json` contains only Claude ratings.

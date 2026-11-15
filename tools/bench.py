@@ -1,6 +1,6 @@
 """Time MiniLM training steps using train.py's own functions.
 Usage: python tools/bench.py . [--steps N] [--batch B] [--questions data/questions] [--amp]"""
-import argparse, contextlib, json, os, sys, time
+import argparse, contextlib, os, sys, time
 import torch, torch.nn.functional as F
 
 ap = argparse.ArgumentParser()
