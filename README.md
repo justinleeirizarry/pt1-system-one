@@ -14,7 +14,7 @@ options:  surf, foam, tide, shell, harbor, ...      ->  surf 0.41, tide 0.22, fo
 ```
 
 The model is called **Toney Soprano** and is on Hugging Face at
-[actuallywolverine/tony-soprano](https://huggingface.co/actuallywolverine/tony-soprano).
+[actuallywolverine/toney-soprano](https://huggingface.co/actuallywolverine/toney-soprano).
 
 **23 MB, ~55 ms for 29 options on one CPU thread, runs entirely in the browser.** See the [model card](model_card.md).
 

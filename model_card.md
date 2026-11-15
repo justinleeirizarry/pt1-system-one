@@ -87,7 +87,7 @@ npm install onnxruntime-web @huggingface/transformers
 import * as ort from "onnxruntime-web";
 import { AutoTokenizer } from "@huggingface/transformers";
 
-const REPO = "actuallywolverine/tony-soprano";
+const REPO = "actuallywolverine/toney-soprano";
 const BASE = `https://huggingface.co/${REPO}/resolve/main/`;
 const tokenizer = await AutoTokenizer.from_pretrained(REPO);
 const session = await ort.InferenceSession.create(BASE + "model.int8.onnx");
@@ -212,6 +212,6 @@ Demo: [Semantic Keyboard](https://semantic-keyboard.pt1-lab.workers.dev). Playgr
   author = {Irizarry, Justin},
   title  = {Toney Soprano: a small calibrated cross-encoder for word questions},
   year   = {2026},
-  note   = {https://huggingface.co/actuallywolverine/tony-soprano}
+  note   = {https://huggingface.co/actuallywolverine/toney-soprano}
 }
 ```
