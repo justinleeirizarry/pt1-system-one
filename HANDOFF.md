@@ -1,7 +1,7 @@
 # Handoff: PT-1 System One model, next training round
 
 > **2026-11-08:** model work is done for now (shipped v5, bundle `export/pt1-v5/`). App work continues in
-> `~/Developer/pt1` -- start with `~/Developer/pt1/HANDOFF.md`. This file remains the lab notebook.
+> `~/Developer/semantic-keyboard` -- start with `~/Developer/semantic-keyboard/HANDOFF.md`. This file remains the lab notebook.
 
 You are picking up a small ML project. Read this file, then README.md, then start on the tasks below.
 Work in this folder. Ask the user before anything that costs money (cloud GPUs) or takes more than ~1 hour.

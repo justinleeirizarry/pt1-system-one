@@ -97,7 +97,7 @@ geometry decides where to look, the model judges what makes sense.
 4. Keyboard UI (reuse the CSS PT-1 drawing), note sounds, sliders.
 5. "How it works" panel + debug hook; Playwright tests.
 
-**Status (2026-11-08):** stages 1 and 2 built in `~/Developer/pt1` (git). Bands calibrated from data
+**Status (2026-11-08):** stages 1 and 2 built in `~/Developer/semantic-keyboard` (git). Bands calibrated from data
 (`tools/calibrate_bands.py`): close 0.30-0.55, related 0.18-0.30, distant 0.08-0.18, synonym zone > 0.55 excluded.
 Agent test: repeated notes ~0.42 similarity, octave leaps ~0.13, rising scales lift every step, synonym-zone picks
 0% (absolute mode: 29-71%). Think-ahead ~0.4-0.5 s per note in the browser. Next: stage 3 (below; experiments
