@@ -18,7 +18,7 @@ A 23 MB cross-encoder that answers questions about words by scoring a list of op
 and some options; it returns a probability for each. It does not generate text, and it spreads its probability out
 when a question has no good answer.
 
-Built for the [Semantic Keyboard](https://semantic-keyboard.pt1-lab.workers.dev), a browser instrument inspired by
+Built for the [Semantic Keyboard](https://semantic-keyboard.justinleeirizarry.com), a browser instrument inspired by
 the Casio PT-1 whose keys play words instead of notes. It also works on its own.
 
 ![The Semantic Keyboard playing a ten-note tune: each key press shows a new word, chosen with this model, and a line chart traces the words' tone beside the melody](assets/demo.gif)
@@ -203,7 +203,7 @@ are in `LICENSE`.
 
 ## Links and citation
 
-Demo: [Semantic Keyboard](https://semantic-keyboard.pt1-lab.workers.dev). Playground:
+Demo: [Semantic Keyboard](https://semantic-keyboard.justinleeirizarry.com). Playground:
 [Ask about words](https://huggingface.co/spaces/actuallywolverine/ask-about-words). Code: `pt1-system-one` and
 `semantic-keyboard` on GitHub (to be made public).
 
