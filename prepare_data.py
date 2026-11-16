@@ -243,9 +243,8 @@ def main():
         i = idx[w]
         near = [vocab[j] for j in top_k(A1[i], 8)]
         far = [vocab[j] for j in top_k(A2[i], 8)]
-        v = f"{props[i,0]:+.2f}" if mask[i, 0] else "  n/a"
-        lines.append(f"{w:8s} valence {v} conc {props[i,3]:+.2f}\n"
-                     f"   near: {', '.join(near)}\n   far:  {', '.join(far)}")
+        # words and their links only: the human-norm values (Warriner/Brysbaert) may not be redistributed
+        lines.append(f"{w}\n   near: {', '.join(near)}\n   far:  {', '.join(far)}")
     with open(os.path.join(args.out, "samples.txt"), "w") as f:
         f.write("\n\n".join(lines) + "\n")
     print(json.dumps(stats, indent=2))
