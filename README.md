@@ -1,14 +1,13 @@
 # PT-1 System One
 
-A tiny model that lets a toy keyboard think. The **PT-1** is a browser instrument modelled on the Casio PT-1 whose
-keys play **words instead of notes**: low keys say deep, dark words, high keys bright ones, and each word follows on
-from the chain played so far. This repo builds the model behind it. Play it at
-[semantic-keyboard.justinleeirizarry.com](https://semantic-keyboard.justinleeirizarry.com); the app's code is
-[semantic-keyboard](https://github.com/justinleeirizarry/semantic-keyboard). Keyboard drawing by
-[Sarah Fossheim](https://fossheim.io/).
+A tiny model that lets a toy keyboard think. The [Semantic Keyboard](https://semantic-keyboard.justinleeirizarry.com)
+is a keyboard in your browser whose keys play **words instead of notes**: low keys say deep, dark words, high keys
+bright ones, and each word follows on from the ones before. This repo trains the model behind it; the keyboard's own
+code is in [semantic-keyboard](https://github.com/justinleeirizarry/semantic-keyboard).
 
-It is a **"System One" model**: give it a **state**, a **question** and a list of **options**, and it scores every
-option in one parallel pass and returns **calibrated probabilities** -- no text generation.
+You give the model a **state**, a **question** and a list of **options**. It scores every option at once and returns
+**calibrated probabilities** (an answer given 0.7 is right about 70% of the time), instead of writing text. (We call this a "System One" model: a quick judgement, not
+step-by-step reasoning.)
 
 ```
 state:    Chain: ocean -> wave
@@ -17,9 +16,8 @@ options:  surf, foam, tide, shell, harbor, ...      ->  surf 0.41, tide 0.22, fo
 ```
 
 The model is called **Toney Soprano** and is on Hugging Face at
-[actuallywolverine/toney-soprano](https://huggingface.co/actuallywolverine/toney-soprano).
-
-**23 MB, ~55 ms for 29 options on one CPU thread, runs entirely in the browser.** See the [model card](https://huggingface.co/actuallywolverine/toney-soprano).
+[actuallywolverine/toney-soprano](https://huggingface.co/actuallywolverine/toney-soprano). It is 23 MB, scores 29
+options in about 55 ms on one CPU thread, and runs entirely in the browser.
 
 ## Highlights
 
@@ -75,17 +73,9 @@ caffeinate -i .venv/bin/python train.py --encoder sentence-transformers/all-Mini
 .venv/bin/python tools/export_directions.py . --bundle export/minilm          # + word positions on 5 named directions
 ```
 
-`make_questions.py` uses the Claude word ratings in `data/llm_labels/` if present (`tools/llm_label.py` makes them;
-it costs money and needs `ANTHROPIC_API_KEY`). `train.py` writes `runs/<name>/report.json` and `model.pt`.
-`caffeinate -i` keeps a Mac awake for the run.
-
-### Watching a run
-
-| what | command | shows |
-|---|---|---|
-| training progress | `tail -f runs_minilm.log` | loss, questions/s and ETA every 100 steps; metrics each epoch |
-| GPU (Apple Silicon) | `macmon` | GPU use, power, temperature, memory; no sudo |
-| CPU, memory, processes | `btop` | the `train.py` process; no Apple GPU view |
+The Claude word ratings are already in `data/llm_labels/`; `tools/llm_label.py` remakes them, which costs money and
+needs `ANTHROPIC_API_KEY`. `train.py` writes `runs/<name>/report.json` and `model.pt`, and logs progress every 100
+steps (`tail -f runs_minilm.log`). `caffeinate -i` keeps a Mac awake for the run.
 
 ## Evaluation
 
