@@ -16,7 +16,6 @@ __pycache__/
 data/*
 !data/playable.txt
 # The Claude word ratings (tools/llm_label.py) are kept: they cost money to regenerate.
-# Check Anthropic's terms before making this repo public.
 !data/llm_labels/
 data/llm_labels/*_batch.json
 data/llm_labels/smoke.json

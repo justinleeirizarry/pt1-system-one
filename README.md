@@ -2,7 +2,10 @@
 
 A tiny model that lets a toy keyboard think. The **PT-1** is a browser instrument modelled on the Casio PT-1 whose
 keys play **words instead of notes**: low keys say deep, dark words, high keys bright ones, and each word follows on
-from the chain played so far. This repo builds the model behind it.
+from the chain played so far. This repo builds the model behind it. Play it at
+[semantic-keyboard.justinleeirizarry.com](https://semantic-keyboard.justinleeirizarry.com); the app's code is
+[semantic-keyboard](https://github.com/justinleeirizarry/semantic-keyboard). Keyboard drawing by
+[Sarah Fossheim](https://fossheim.io/).
 
 It is a **"System One" model**: give it a **state**, a **question** and a list of **options**, and it scores every
 option in one parallel pass and returns **calibrated probabilities** -- no text generation.
