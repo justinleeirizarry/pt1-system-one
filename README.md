@@ -1,23 +1,37 @@
 # PT-1 System One
 
-A tiny model that lets a toy keyboard think. The [Semantic Keyboard](https://semantic-keyboard.justinleeirizarry.com)
-is a keyboard in your browser whose keys play **words instead of notes**: low keys say deep, dark words, high keys
-bright ones, and each word follows on from the ones before. This repo trains the model behind it; the keyboard's own
-code is in [semantic-keyboard](https://github.com/justinleeirizarry/semantic-keyboard).
-
-You give the model a **state**, a **question** and a list of **options**. It scores every option at once and returns
-**calibrated probabilities** (an answer given 0.7 is right about 70% of the time), instead of writing text. (We call this a "System One" model: a quick judgement, not
-step-by-step reasoning.)
+A small model that answers questions about words. You give it a **state**, a **question** and a list of **options**,
+and it scores every option at once, returning **calibrated probabilities** (an answer given 0.7 is right about 70% of
+the time) instead of writing text. We call this a "System One" model: a quick judgement, not step-by-step reasoning.
 
 ```
 state:    Chain: ocean -> wave
 question: Which word should the next key play?
-options:  surf, foam, tide, shell, harbor, ...      ->  surf 0.41, tide 0.22, foam 0.15, ...
+options:  carpet, tax, surf, invoice                  ->  surf, by a long way
+
+state:    Word: stapler
+question: How dreamlike is this word?
+options:  very ordinary ... very dreamlike            ->  leans ordinary
+
+state:    Word: ocean
+question: What is the capital of France?
+options:  water, salt, wave, blue                     ->  spread out: there's no right answer
 ```
 
 The model is called **Toney Soprano** and is on Hugging Face at
 [actuallywolverine/toney-soprano](https://huggingface.co/actuallywolverine/toney-soprano). It is 23 MB, scores 29
 options in about 55 ms on one CPU thread, and runs entirely in the browser.
+
+**Try it:**
+
+- **Play it** on the [Semantic Keyboard](https://semantic-keyboard.justinleeirizarry.com), the best way in: a keyboard
+  whose keys play words instead of notes, with the model picking each word as you play
+  ([code](https://github.com/justinleeirizarry/semantic-keyboard)).
+- **Ask it your own questions** in the [Ask about words](https://huggingface.co/spaces/actuallywolverine/ask-about-words) Space:
+  type a state, a question and options, or start from an example.
+
+It was built for the keyboard, which is why some of the training and evaluation below asks keyboard-shaped questions
+("which word suits a low, dark note?"), but the model itself isn't tied to it.
 
 ## Highlights
 
