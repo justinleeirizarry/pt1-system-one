@@ -36,8 +36,8 @@ It was built for the keyboard, which is why some of the training and evaluation 
 ## Highlights
 
 - **Distilled from a large LLM.** Claude (Opus 5.5) rated ~20,000 words on 13 qualities (brightness, loudness, pitch,
-  warmth, mood...) for about $20 with the Batch API, after a $1 pilot validated it against human ratings (r = 0.90
-  for valence, 0.91 for concreteness). Those ratings became both training questions and a shipped lookup table.
+  warmth, mood...) for about $20 with the Batch API, after a $1 pilot validated it against human ratings (r = 0.89
+  for valence, 0.92 for concreteness). Those ratings became both training questions and a shipped lookup table.
 - **Evaluated for reading, not memorising.** Held-out words, held-out question wordings, a whole held-out question
   family (to test composing skills), questions with no right answer (honesty), 177 hand-written questions the app
   will actually ask, and an app-realistic next-word test. Multiple seeds throughout.
@@ -83,6 +83,7 @@ python3 -m venv .venv
 caffeinate -i .venv/bin/python train.py --encoder sentence-transformers/all-MiniLM-L6-v2 \
     --epochs 2 --batch 32 --lr 3e-5 --out runs/minilm > runs_minilm.log 2>&1      # ~1 h on an M1
 .venv/bin/python tools/export_onnx.py . runs/minilm                                 # fp32 + per-channel int8 ONNX
+.venv/bin/python -c "import gensim.downloader; gensim.downloader.load('conceptnet-numberbatch-17-06-300')"  # or pass --vectors glove100 below
 .venv/bin/python tools/export_app_bundle.py . runs/minilm --out export/minilm     # what the app ships
 .venv/bin/python tools/export_directions.py . --bundle export/minilm          # + word positions on 5 named directions
 ```
